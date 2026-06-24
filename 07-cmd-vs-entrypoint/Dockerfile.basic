@@ -1,0 +1,3 @@
+FROM alpine:latest
+ENTRYPOINT ["ping", "-c", "3"]
+CMD ["localhost"]

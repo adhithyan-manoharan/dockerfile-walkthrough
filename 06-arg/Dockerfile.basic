@@ -1,0 +1,4 @@
+FROM alpine:latest
+ARG BUILD_VERSION=1.0
+RUN echo "Building version $BUILD_VERSION..." > /build_info.txt
+CMD ["cat", "/build_info.txt"]

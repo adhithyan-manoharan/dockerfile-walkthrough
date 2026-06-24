@@ -1,0 +1,33 @@
+FROM ubuntu:22.04
+
+# Define a build argument that we expect to be passed during build
+ARG GIT_COMMIT=unknown
+
+# Apply metadata to the image. 
+# We use the ARG variable to dynamically set the commit label.
+LABEL maintainer="yourname@example.com" \
+      version="1.0" \
+      description="Advanced ENV and LABEL demonstration" \
+      org.opencontainers.image.revision=${GIT_COMMIT}
+
+# Set environment variables
+ENV APP_HOME=/opt/myapp \
+    APP_USER=appuser
+
+WORKDIR ${APP_HOME}
+
+# Create a custom bin directory
+RUN mkdir -p ${APP_HOME}/bin
+
+# Update the PATH environment variable so we can run scripts from our bin dir directly
+ENV PATH="${APP_HOME}/bin:${PATH}"
+
+# Create a sample script inside our custom bin directory
+RUN echo '#!/bin/bash\necho "Hello! The git commit for this build was: $GIT_COMMIT_ENV"' > ${APP_HOME}/bin/myscript && \
+    chmod +x ${APP_HOME}/bin/myscript
+
+# We map the ARG to an ENV so it's available at RUNTIME too (ARG is only available during build)
+ENV GIT_COMMIT_ENV=${GIT_COMMIT}
+
+# Because we added /opt/myapp/bin to the PATH, we can just call "myscript"
+CMD ["myscript"]

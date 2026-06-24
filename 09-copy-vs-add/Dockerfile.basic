@@ -1,0 +1,5 @@
+FROM alpine:latest
+WORKDIR /app
+COPY local_archive.tar /app/copied_archive.tar
+ADD local_archive.tar /app/extracted_files/
+CMD ["ls", "-l", "/app/extracted_files"]

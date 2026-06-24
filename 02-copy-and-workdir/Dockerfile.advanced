@@ -1,0 +1,20 @@
+FROM node:20-alpine
+
+# Use a non-root user that comes pre-installed in the node image
+USER node
+
+# Set the working directory (created with node user permissions)
+WORKDIR /usr/src/app
+
+# COPY dependency definitions FIRST
+# We use --chown to ensure the node user owns the files
+COPY --chown=node:node package.json ./
+
+# Install dependencies
+# If package.json hasn't changed, Docker will use the cached layer for this step!
+RUN npm install
+
+# COPY the rest of the application code AFTER dependencies are installed
+COPY --chown=node:node index.js ./
+
+CMD ["node", "index.js"]

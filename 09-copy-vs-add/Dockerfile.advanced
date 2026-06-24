@@ -1,0 +1,19 @@
+FROM alpine:latest
+
+WORKDIR /app
+
+# 1. Standard COPY
+COPY local_archive.tar /app/copied_archive.tar
+
+# 2. ADD automatically extracting a LOCAL archive
+ADD local_archive.tar /app/extracted_files/
+
+# 3. ADD downloading from a URL (Notice it DOES NOT extract remote archives automatically)
+ADD https://github.com/docker/cli/archive/refs/tags/v24.0.0.tar.gz /app/remote_download.tar.gz
+
+# 4. BEST PRACTICE for remote files: RUN with curl to keep layers small
+RUN apk add --no-cache curl && \
+    mkdir /app/best_practice && \
+    curl -sL https://github.com/docker/cli/archive/refs/tags/v24.0.0.tar.gz | tar -xz -C /app/best_practice
+
+CMD ["sh", "-c", "echo 'Contents of /app:'; ls -l; echo '\nContents of /app/extracted_files:'; ls -l /app/extracted_files; echo '\nContents of /app/best_practice:'; ls -l /app/best_practice | head -n 5"]

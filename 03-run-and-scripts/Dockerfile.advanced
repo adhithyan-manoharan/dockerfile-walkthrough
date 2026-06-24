@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1
+FROM ubuntu:22.04
+
+# Remove the default apt configuration that cleans up packages after install
+# so that the cache mount can actually retain downloaded packages
+RUN rm -f /etc/apt/apt.conf.d/docker-clean; echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
+
+# Advanced Use Case: BuildKit cache mounts
+# We cache the package lists (/var/lib/apt/lists) and downloaded archives (/var/cache/apt)
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    set -e; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        curl \
+        jq \
+        git; \
+    echo "Installed packages successfully!"
+
+# Create a complex script safely in a single RUN command
+RUN set -e; \
+    echo "Creating a hello script..." ; \
+    echo '#!/bin/bash' > /hello.sh ; \
+    echo 'echo "Hello from the script!"' >> /hello.sh ; \
+    echo 'curl -s https://api.github.com/repos/docker/cli | jq .description' >> /hello.sh ; \
+    chmod +x /hello.sh
+
+CMD ["/hello.sh"]

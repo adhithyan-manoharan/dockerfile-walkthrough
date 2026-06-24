@@ -1,0 +1,4 @@
+FROM debian:bullseye-slim
+RUN useradd -m myappuser
+USER myappuser
+CMD ["whoami"]

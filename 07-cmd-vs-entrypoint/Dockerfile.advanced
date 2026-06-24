@@ -1,0 +1,17 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Create a dummy app file
+RUN echo "console.log('App is successfully running!'); setInterval(() => {}, 1000);" > app.js
+
+# Copy the entrypoint script
+COPY docker-entrypoint.sh /usr/local/bin/
+# Make it executable
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Set the entrypoint script as the main executable
+ENTRYPOINT ["docker-entrypoint.sh"]
+
+# Set the default command arguments for the entrypoint
+CMD ["node", "app.js"]

@@ -1,0 +1,11 @@
+FROM nginx:alpine
+
+# The base nginx image already exposes 80, but we can document additional ports.
+# Let's pretend our app also listens on 443 (HTTPS) and 8125 (UDP stats).
+
+EXPOSE 80/tcp
+EXPOSE 443/tcp
+EXPOSE 8125/udp
+
+# Just use the default nginx CMD
+CMD ["nginx", "-g", "daemon off;"]

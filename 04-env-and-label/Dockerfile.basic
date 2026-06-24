@@ -1,0 +1,4 @@
+FROM alpine:latest
+ENV APP_MODE="production"
+LABEL maintainer="demo@example.com"
+CMD ["sh", "-c", "echo Running in $APP_MODE"]

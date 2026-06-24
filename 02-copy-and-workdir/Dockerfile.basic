@@ -1,0 +1,7 @@
+FROM node:20-alpine
+WORKDIR /usr/src/app
+# Basic way: copy everything at once
+COPY . .
+# Install dependencies
+RUN npm install
+CMD ["node", "index.js"]

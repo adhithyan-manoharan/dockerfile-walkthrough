@@ -1,0 +1,29 @@
+# Declare an ARG *before* FROM so it can be used in the FROM instruction
+ARG ALPINE_VERSION=latest
+
+# Use the ARG to dynamically set the base image tag
+FROM alpine:${ALPINE_VERSION}
+
+# If we want to use ALPINE_VERSION here, we must redeclare it without a value
+ARG ALPINE_VERSION
+
+# Declare another ARG for the environment
+ARG ENVIRONMENT=development
+
+# Use the ARG in a RUN command for conditional logic
+RUN set -e; \
+    echo "Base image version is: ${ALPINE_VERSION}"; \
+    echo "Building for environment: ${ENVIRONMENT}"; \
+    if [ "$ENVIRONMENT" = "production" ]; then \
+        echo "Installing PRODUCTION dependencies..."; \
+        apk add --no-cache curl; \
+    else \
+        echo "Installing DEVELOPMENT dependencies..."; \
+        apk add --no-cache curl jq git; \
+    fi
+
+# Note: Because ENVIRONMENT is an ARG, it won't be available here when running.
+# Unless we map it to an ENV variable!
+ENV RUNTIME_ENV=${ENVIRONMENT}
+
+CMD ["sh", "-c", "echo Container running in $RUNTIME_ENV mode!"]
